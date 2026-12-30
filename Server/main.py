@@ -1,18 +1,16 @@
-import psutil
+import subprocess
 
-for disk in psutil.disk_partitions(all=False):
-    print(disk)
+checkDevices = subprocess.run("smartctl --scan", capture_output=True, text=True)
 
-    try:
-        usage = psutil.disk_usage(disk.mountpoint)
+devices = checkDevices.stdout.splitlines()
+print(devices)
+deviceDetails = []
 
-        print("Device:",disk.device)
-        print("Mount path: ", disk.mountpoint)
-        print("Filesystem: ", disk.fstype)
-        print("Total: ", usage.total)
-        print("Available:", usage.free)
-        print("Used percentage:", usage.percent)
-        print("-------------------")
+def deviceDetailsCheck(path:str, dtype:str):
+    result = subprocess.run(["smartctl","-i","-d",dtype,"-T","permissive", path], capture_output=True,text=True)
+    return result.stdout
 
-    except OSError:
-        continue
+for device in devices :
+    deviceInfo = deviceDetailsCheck(device.split()[0],device.split()[2])
+    print(deviceInfo)
+
